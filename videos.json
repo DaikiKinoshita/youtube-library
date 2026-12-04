@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "id": "RWq4ch24vMU",
+    "topic": "綿棒でじっくり耳かき",
+    "views": 110000,
+    "category": "一般向け",
+    "tags": [
+      "耳かき",
+      "綿棒"
+    ],
+    "researchedAt": "2026-12-05"
+  },
+  {
+    "id": "cQ-3MqrRcD0",
+    "topic": "究極の耳かき・囁き",
+    "views": 138700,
+    "category": "一般向け",
+    "tags": [
+      "耳かき",
+      "囁き"
+    ],
+    "researchedAt": "2026-12-05"
+  },
+  {
+    "id": "wRgqc1lZaOA",
+    "topic": "低音の囁き・指耳かき・マッサージ",
+    "views": 98000,
+    "category": "一般向け",
+    "tags": [
+      "囁き",
+      "耳かき",
+      "マッサージ"
+    ],
+    "researchedAt": "2026-12-05"
+  }
+]
