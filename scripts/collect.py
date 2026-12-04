@@ -1,4 +1,4 @@
-import os,json,urllib.request,urllib.parse,re,datetime,math
+import os,json,urllib.request,urllib.parse,urllib.error,re,datetime,math
 from pathlib import Path
 from zoneinfo import ZoneInfo
 key=os.environ['YOUTUBE_API_KEY']
@@ -9,12 +9,16 @@ def api(endpoint,**params):
     url='https://www.googleapis.com/youtube/v3/'+endpoint+'?'+urllib.parse.urlencode(params)
     try:
         with urllib.request.urlopen(url,timeout=45) as r:return json.load(r)
+    except urllib.error.HTTPError as e:
+        try: reason=json.loads(e.read()).get('error',{}).get('errors',[{}])[0].get('reason','unknown')
+        except Exception: reason='unknown'
+        raise RuntimeError(f'YouTube API {endpoint}: HTTP {e.code}, reason={reason}') from None
     except Exception as e:raise RuntimeError('YouTube API request failed: '+endpoint+' '+type(e).__name__) from None
 queries={'女性向け':['女性向け ASMR 男性','女性向け ASMR 耳かき','女性向け ASMR 囁き','女性向け ASMR 睡眠','女性向け ASMR 彼氏','女性向け シチュエーションボイス ASMR'],'一般向け':['ASMR 耳かき 睡眠','ASMR オノマトペ','ASMR シャンプー','ASMR タッピング','ASMR マッサージ'],'海外':['male ASMR for women sleep','male ASMR whisper ear cleaning','ASMR sleep triggers','ASMR ear cleaning no talking']}
 ids={}
 for cat,qs in queries.items():
     for q in qs:
-        for order in ['viewCount','date']:
+        for order in ['viewCount']:
             result=api('search',part='snippet',type='video',q=q,order=order,maxResults=50,publishedAfter=cutoff.isoformat().replace('+00:00','Z'),relevanceLanguage='en' if cat=='海外' else 'ja',safeSearch='strict',videoDuration='medium')
             for item in result.get('items',[]):ids.setdefault(item['id']['videoId'],set()).add(cat)
             result=api('search',part='snippet',type='video',q=q,order=order,maxResults=50,publishedAfter=cutoff.isoformat().replace('+00:00','Z'),relevanceLanguage='en' if cat=='海外' else 'ja',safeSearch='strict',videoDuration='long')
