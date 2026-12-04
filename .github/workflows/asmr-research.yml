@@ -2,6 +2,20 @@ name: ASMR research
 on:
   workflow_dispatch:
     inputs:
+      video_url:
+        description: 'YouTube URL (leave blank for automatic research)'
+        type: string
+        required: false
+      video_category:
+        description: 'Category'
+        type: choice
+        options: [auto, 女性向け, 一般向け, 海外]
+        default: auto
+      video_format:
+        description: 'Video format'
+        type: choice
+        options: [auto, long, short]
+        default: auto
       publish_only:
         description: 'Publish saved data without calling YouTube API'
         type: boolean
@@ -28,7 +42,15 @@ jobs:
       - name: Collect videos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python scripts/collect.py
+          VIDEO_URL: ${{ inputs.video_url }}
+          VIDEO_CATEGORY: ${{ inputs.video_category }}
+          VIDEO_FORMAT: ${{ inputs.video_format }}
+        run: |
+          if [ -n "$VIDEO_URL" ]; then
+            python scripts/add_video.py
+          else
+            python scripts/collect.py
+          fi
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"
