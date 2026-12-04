@@ -1,5 +1,8 @@
 name: ASMR research
 on:
+  push:
+    branches: [main]
+    paths: [index.html, '.github/workflows/asmr-research.yml']
   workflow_dispatch:
     inputs:
       video_url:
@@ -27,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.publish_only }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.publish_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
